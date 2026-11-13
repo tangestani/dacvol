@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "kind": "local",
+  "filename": "dacvol.elf",
+  "installed_at": "2026-11-13T01:30:00+0000",
+  "id": "dacvol",
+  "source_url": "",
+  "source_name": "Local",
+  "name": "dacvol",
+  "version": "0.1",
+  "checksum": "75dcfd3870753c1a10b21a558f1202c20f38483534c56848182bf05882900d13",
+  "last_update": "2026-11-13",
+  "url": "",
+  "source": "",
+  "source_direct": "",
+  "category": "Utilities & Tools",
+  "description": "USB DAC volume fix: pins the iFi GO link Max hardware volume at 0 dB and latches it with a mute toggle. Log: /data/dacvol/dacvol.log",
+  "author": "mo",
+  "details_url": ""
+}

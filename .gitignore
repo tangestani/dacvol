@@ -1,0 +1,4 @@
+# build output and the SDK archive are not tracked
+*.elf
+ps5-payload-sdk*.zip
+ps5-payload-sdk/
