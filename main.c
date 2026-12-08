@@ -28,6 +28,7 @@
 #include <sys/file.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
+#include <sys/syscall.h>
 #include <sys/user.h>
 
 typedef struct libusb_device libusb_device;
@@ -308,6 +309,8 @@ static void daemon_loop(double ceiling_db, double offset_db) {
 }
 
 int main(int argc, char** argv) {
+  /* elfldr names every payload process "payload.elf"; rename it like ftpsrv/shadowmountplus do */
+  syscall(SYS_thr_set_name, -1, "dacvol.elf");
   double ceiling_db = 0.0, offset_db = 100.0; int kill_old = 0; int mode = 0; /* 0 daemon, 1 one-shot, 2 read-only */
   for(int i = 1; i < argc; i++) {
     if(!strcmp(argv[i], "-v")) verbose = 1;
