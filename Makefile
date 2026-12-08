@@ -11,15 +11,15 @@ dacvol.elf: main.c Makefile
 	$(CC) -Wall -O1 -g -DDACVOL_VERSION='"$(VERSION)"' -o $@ $<
 
 # Payload Manager catalog for this repo; add this URL as a source in pldmgr:
-#   https://github.com/tangestani/dacvol/releases/latest/download/pldmgr.json
-pldmgr.json: pldmgr.json.in dacvol.elf
+#   https://github.com/tangestani/dacvol/releases/latest/download/payloads.json
+payloads.json: payloads.json.in dacvol.elf
 	sed -e 's|@REPO@|$(GH_REPO)|g' -e 's|@VERSION@|$(VERSION)|g' -e "s|@DATE@|$$(date -u +%F)|" \
-	    -e "s|@SHA256@|$$(sha256sum dacvol.elf | cut -d' ' -f1)|" pldmgr.json.in > $@
+	    -e "s|@SHA256@|$$(sha256sum dacvol.elf | cut -d' ' -f1)|" payloads.json.in > $@
 
-# publish v$(VERSION) as a GitHub release (dacvol.elf + pldmgr.json); bump VERSION first.
+# publish v$(VERSION) as a GitHub release (dacvol.elf + payloads.json); bump VERSION first.
 # The commit must already be pushed.
-release: dacvol.elf pldmgr.json
-	gh release create v$(VERSION) dacvol.elf pldmgr.json -R $(GH_REPO) --target "$$(git rev-parse HEAD)" \
+release: dacvol.elf payloads.json
+	gh release create v$(VERSION) dacvol.elf payloads.json -R $(GH_REPO) --target "$$(git rev-parse HEAD)" \
 	    --title "dacvol v$(VERSION)" --notes "dacvol v$(VERSION) for PS5 Payload Manager."
 
 # dev copy to the PS5 (ftpsrv on 2121); the pldmgr install comes from the release
@@ -34,5 +34,5 @@ log:
 	lftp -u anonymous,anonymous ftp://$(PS5_HOST):2121 -e 'cat /data/dacvol/dacvol.log; quit'
 
 clean:
-	rm -f dacvol.elf pldmgr.json
+	rm -f dacvol.elf payloads.json
 .PHONY: release deploy run log clean

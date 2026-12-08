@@ -24,7 +24,7 @@ make release               # bump VERSION in the Makefile and push first; publis
 ## Install with Payload Manager
 In pldmgr, add this repository as a source, then install dacvol from it (and add it to autoload):
 ```
-https://github.com/tangestani/dacvol/releases/latest/download/pldmgr.json
+https://github.com/tangestani/dacvol/releases/latest/download/payloads.json
 ```
 pldmgr then shows dacvol's version and offers updates when a newer release is published.
 The process appears as `dacvol.elf` in pldmgr's active processes.
