@@ -3,3 +3,6 @@
 ps5-payload-sdk*.zip
 ps5-payload-sdk/
 payloads.json
+# clangd: compile database (machine-specific paths) and index cache
+compile_commands.json
+.cache/
