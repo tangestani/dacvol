@@ -4,23 +4,35 @@
 PS5_PAYLOAD_SDK ?= $(HOME)/.local/share/ps5-payload-sdk
 PS5_HOST ?= ps5
 CC := $(PS5_PAYLOAD_SDK)/bin/prospero-clang
+VERSION := 0.2
+GH_REPO := tangestani/dacvol
 
-dacvol.elf: main.c
-	$(CC) -Wall -O1 -g -o $@ $<
+dacvol.elf: main.c Makefile
+	$(CC) -Wall -O1 -g -DDACVOL_VERSION='"$(VERSION)"' -o $@ $<
 
-# copy to the PS5 (ftpsrv on 2121): the dev dir, plus Payload Manager's entry dir
-# with meta.json (its checksum refreshed to match the new ELF)
+# Payload Manager catalog for this repo; add this URL as a source in pldmgr:
+#   https://github.com/tangestani/dacvol/releases/latest/download/pldmgr.json
+pldmgr.json: pldmgr.json.in dacvol.elf
+	sed -e 's|@REPO@|$(GH_REPO)|g' -e 's|@VERSION@|$(VERSION)|g' -e "s|@DATE@|$$(date -u +%F)|" \
+	    -e "s|@SHA256@|$$(sha256sum dacvol.elf | cut -d' ' -f1)|" pldmgr.json.in > $@
+
+# publish v$(VERSION) as a GitHub release (dacvol.elf + pldmgr.json); bump VERSION first.
+# The commit must already be pushed.
+release: dacvol.elf pldmgr.json
+	gh release create v$(VERSION) dacvol.elf pldmgr.json -R $(GH_REPO) --target "$$(git rev-parse HEAD)" \
+	    --title "dacvol v$(VERSION)" --notes "dacvol v$(VERSION) for PS5 Payload Manager."
+
+# dev copy to the PS5 (ftpsrv on 2121); the pldmgr install comes from the release
 deploy: dacvol.elf
-	sed -i 's/"checksum": "[0-9a-f]*"/"checksum": "'"$$(sha256sum dacvol.elf | cut -d' ' -f1)"'"/' meta.json
-	lftp -u anonymous,anonymous ftp://$(PS5_HOST):2121 -e 'put -O /data/dacvol dacvol.elf; mput -O /data/pldmgr/payloads/local/dacvol dacvol.elf meta.json; quit'
+	lftp -u anonymous,anonymous ftp://$(PS5_HOST):2121 -e 'put -O /data/dacvol dacvol.elf; quit'
 
 # run once via elfldr (port 9021); ARGS e.g. "-r" (read) or "-1 -d 0 -t" (set+latch)
-run: 
+run:
 	printf 'file:/data/dacvol/dacvol.elf?args=%s' "$$(printf '%s' '$(ARGS)' | sed 's/ /%20/g')" | nc -N -w 30 $(PS5_HOST) 9021
 
 log:
 	lftp -u anonymous,anonymous ftp://$(PS5_HOST):2121 -e 'cat /data/dacvol/dacvol.log; quit'
 
 clean:
-	rm -f dacvol.elf
-.PHONY: deploy run log clean
+	rm -f dacvol.elf pldmgr.json
+.PHONY: release deploy run log clean

@@ -2,3 +2,4 @@
 *.elf
 ps5-payload-sdk*.zip
 ps5-payload-sdk/
+pldmgr.json

@@ -15,12 +15,19 @@ On PS5 the iFi GO link Max is far too quiet. Findings (2026-11-13):
 # toolchain: https://github.com/ps5-payload-dev/sdk (v0.45 used); unzip and point PS5_PAYLOAD_SDK at it
 export PS5_PAYLOAD_SDK=~/.local/share/ps5-payload-sdk
 make                       # -> dacvol.elf
-make deploy PS5_HOST=<ip>  # copies to /data/dacvol and Payload Manager's local folder over FTP (port 2121)
+make deploy PS5_HOST=<ip>  # dev copy to /data/dacvol over FTP (port 2121)
 make run ARGS="-r"         # run once through elfldr (port 9021) and print the DAC's current levels
 make log                   # tail the resident daemon's log
+make release               # bump VERSION in the Makefile and push first; publishes a GitHub release
 ```
-`meta.json` is the Payload Manager (layout 2) entry; place it with the ELF in `/data/pldmgr/payloads/local/dacvol/`
-and add `local/dacvol` to autoload.
+
+## Install with Payload Manager
+In pldmgr, add this repository as a source, then install dacvol from it (and add it to autoload):
+```
+https://github.com/tangestani/dacvol/releases/latest/download/pldmgr.json
+```
+pldmgr then shows dacvol's version and offers updates when a newer release is published.
+The process appears as `dacvol.elf` in pldmgr's active processes.
 
 ## Fix
 `dacvol.elf` (ps5-payload-sdk) opens the DAC through `libSceUsbd.sprx`, sets the Feature Unit volume and toggles mute to latch it.

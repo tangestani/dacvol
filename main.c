@@ -31,6 +31,10 @@
 #include <sys/syscall.h>
 #include <sys/user.h>
 
+#ifndef DACVOL_VERSION
+#define DACVOL_VERSION "dev"
+#endif
+
 typedef struct libusb_device libusb_device;
 typedef struct libusb_device_handle libusb_device_handle;
 
@@ -350,10 +354,10 @@ int main(int argc, char** argv) {
   int lfd = open("/data/dacvol/lock", O_RDWR | O_CREAT, 0666);
   if(lfd >= 0 && flock(lfd, LOCK_EX | LOCK_NB) < 0) { printf("dacvol: already running\n"); return 0; }
   if(lfd >= 0) { char pb[32]; int n = snprintf(pb, sizeof pb, "%d\n", getpid()); ftruncate(lfd, 0); pwrite(lfd, pb, n, 0); }
-  printf("dacvol: daemon started, offset %+.2f dB, ceiling %+.1f dB, log /data/dacvol/dacvol.log\n", offset_db, ceiling_db);
+  printf("dacvol " DACVOL_VERSION ": daemon started, offset %+.2f dB, ceiling %+.1f dB, log /data/dacvol/dacvol.log\n", offset_db, ceiling_db);
   int log = open("/data/dacvol/dacvol.log", O_WRONLY | O_CREAT | O_APPEND, 0666);
   if(log >= 0) { dup2(log, 1); dup2(log, 2); close(log); }
-  logts(); printf("daemon start: offset %+.2f dB, ceiling %+.1f dB\n", offset_db, ceiling_db);
+  logts(); printf("daemon start (v" DACVOL_VERSION "): offset %+.2f dB, ceiling %+.1f dB\n", offset_db, ceiling_db);
   daemon_loop(ceiling_db, offset_db);
   return 0;
 }
